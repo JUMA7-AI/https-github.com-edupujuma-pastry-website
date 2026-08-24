@@ -1,0 +1,193 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pastry World Booking</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@4.6.0/fonts/remixicon.css" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    html {
+      scroll-behavior: smooth;
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(40px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-fadeInUp {
+      animation: fadeInUp 1s ease-out;
+    }
+
+    header {
+      background-image: url('assets/header-bg.jpg');
+    }
+  </style>
+</head>
+<body class="bg-gray-100 flex flex-col min-h-screen">
+
+  <!-- Navbar -->
+  <header class="bg-white shadow-md z-20 relative sticky top-0">
+    <nav class="section__container mx-auto flex flex-wrap items-center justify-between p-4">
+      <div class="nav__logo">
+        <a href="#"><img src="assets/logo.png" alt="logo" class="h-10" /></a>
+      </div>
+      <ul class="flex flex-wrap space-x-4 text-gray-800 font-semibold text-sm">
+        <li><a href="index.html" class="hover:text-blue-600">Home</a></li>
+        <li><a href="#booking" class="hover:text-blue-600">Book</a></li>
+      </ul>
+      <a href="https://www.google.com/maps?q=0.3476,32.5825" target="_blank" rel="noopener noreferrer">
+        <i class="fas fa-map-marker-alt text-xl text-blue-600"></i>
+      </a>
+    </nav>
+  </header>
+
+  <!-- Hero Section with Booking Form Overlaid -->
+  <section id="home" class="relative bg-cover bg-center h-screen text-white flex items-center justify-center" style="background-image: url('assets/header-bg.jpg');">
+    <div class="absolute inset-0 bg-black bg-opacity-60"></div>
+
+    <div class="relative z-10 w-full px-4 max-w-3xl">
+      <div class="text-center mb-8 animate-fadeInUp">
+        <h1 class="text-4xl font-bold mb-4">Good Pastry & Coffee For a Good Day</h1>
+        <p class="mb-6 text-lg">
+          Start your day on a delightful note with our freshly baked pastries
+          and premium coffee. At PastryWorld, we believe in crafting moments of
+          joy with every bite and sip.
+        </p>
+      </div>
+
+      <!-- UPDATED BOOKING FORM STARTS HERE -->
+      <form action="booking_handler.php" method="POST" id="booking" class="w-full bg-white bg-opacity-90 rounded-xl shadow-lg p-6 text-black animate-fadeInUp">
+        <h2 class="text-2xl font-bold mb-4 text-center">Book Your Appointment</h2>
+
+        <label class="block mb-2 font-semibold">Select Date:</label>
+        <input type="date" id="dateInput" name="booking_date" class="w-full mb-4 p-2 border rounded" onchange="checkHoliday(); updateTimeOptions()" required>
+
+        <label class="block mb-2 font-semibold">Select Time:</label>
+        <select id="timeInput" name="booking_time" class="w-full mb-4 p-2 border rounded" onchange="handleTimeSelect()" required>
+          <option value="">-- Select Time --</option>
+        </select>
+
+        <div id="discountMessage" class="hidden bg-green-100 text-green-800 p-2 rounded mb-4">
+          🎉 It's a public holiday! You get a 5% discount!
+        </div>
+
+        <div id="contactSection" class="hidden">
+          <label class="block mb-2 font-semibold">Email Address:</label>
+          <input type="email" id="emailInput" name="email" class="w-full mb-4 p-2 border rounded" placeholder="Enter your email" required>
+
+          <label class="block mb-2 font-semibold">Phone Number:</label>
+          <input type="tel" id="phoneInput" name="phone" class="w-full mb-4 p-2 border rounded" placeholder="Enter your phone number" required>
+
+          <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded w-full hover:bg-blue-700">Submit</button>
+        </div>
+      </form>
+      <!-- UPDATED BOOKING FORM ENDS HERE -->
+
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="section__container footer__container">
+      <div class="footer__col">
+        <a href="#" class="footer__logo">
+          <img src="assets/logo.png" alt="logo" />
+        </a>
+      </div>
+
+      <div class="footer__col">
+        <h4>Social Media</h4>
+        <ul class="footer__links">
+          <li><a href="https://x.com/Coffemiix">Twitter</a></li>
+          <li><a href="https://www.facebook.com/share/p/16jyTzjRy1/">Facebook</a></li>
+          <li><a href="https://youtu.be/0BEKEqtwlY8?si=TZrkCwY6Fm4xt-PI">Youtube</a></li>
+          <li><a href="https://wa.me/message/L5EQBXFNL7QEE1">WhatsApp</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer__bar">
+      Copyright © 2025 juma. All rights reserved.
+    </div>
+  </footer>
+
+  <!-- Booking Script -->
+  <script>
+    const publicHolidays = ['2025-01-01', '2025-06-09', '2025-10-09', '2025-12-25', '2025-04-18'];
+    const bookings = {};
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById("dateInput").setAttribute("min", today);
+
+    function formatDate(dateObj) {
+      return dateObj.toISOString().split('T')[0];
+    }
+
+    function checkHoliday() {
+      const selectedDate = document.getElementById('dateInput').value;
+      const formattedDate = formatDate(new Date(selectedDate));
+      const isHoliday = publicHolidays.includes(formattedDate);
+      const discountDiv = document.getElementById('discountMessage');
+      discountDiv.classList.toggle('hidden', !isHoliday);
+    }
+
+    function updateTimeOptions() {
+      const timeInput = document.getElementById('timeInput');
+      const selectedDate = document.getElementById('dateInput').value;
+      const dateKey = formatDate(new Date(selectedDate));
+      const bookedTimes = bookings[dateKey] || [];
+
+      timeInput.innerHTML = '<option value="">-- Select Time --</option>';
+
+      const startHour = 8;
+      const endHour = 20;
+      const maxSlots = 10;
+      let slotCount = 0;
+
+      for (let hour = startHour; hour <= endHour; hour += 2) {
+        const hourStr = hour.toString().padStart(2, '0') + ':00';
+        const disabled = bookedTimes.includes(hourStr);
+        const label = disabled ? `${hourStr} (Taken)` : hourStr;
+
+        timeInput.innerHTML += `<option value="${hourStr}" ${disabled ? 'disabled' : ''}>${label}</option>`;
+        if (!disabled) slotCount++;
+        if (slotCount >= maxSlots) break;
+      }
+
+      if (slotCount === 0) {
+        timeInput.innerHTML += `<option disabled>No slots available</option>`;
+      }
+    }
+
+    function handleTimeSelect() {
+      const dateInput = document.getElementById('dateInput');
+      const timeInput = document.getElementById('timeInput');
+      const contactSection = document.getElementById('contactSection');
+      const dateKey = formatDate(new Date(dateInput.value));
+      const selectedTime = timeInput.value;
+
+      if (!bookings[dateKey]) bookings[dateKey] = [];
+
+      if (bookings[dateKey].includes(selectedTime)) {
+        alert("Slot taken. Get the next time.");
+        updateTimeOptions();
+        timeInput.value = "";
+        contactSection.classList.add('hidden');
+        return;
+      }
+
+      bookings[dateKey].push(selectedTime);
+      contactSection.classList.remove('hidden');
+    }
+  </script>
+</body>
+</html>
